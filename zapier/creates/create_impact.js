@@ -1,4 +1,4 @@
-const { PROJECTS, IMPACT_TYPE_NOUNS } = require('../projects.js');
+const { PROJECTS, IMPACT_TYPE_NOUNS, projectLabel } = require('../projects.js');
 
 const PROJECT_TYPE_BY_ID = Object.fromEntries(
   Object.entries(PROJECTS).flatMap(([type, projects]) =>
@@ -7,10 +7,10 @@ const PROJECT_TYPE_BY_ID = Object.fromEntries(
 );
 
 const PROJECT_CHOICES = Object.entries(PROJECTS).flatMap(([type, projects]) =>
-  projects.map(({ id, label }) => ({
-    value: id,
-    label: `${IMPACT_TYPE_NOUNS[type]} - ${label}`,
-    sample: id,
+  projects.map((project) => ({
+    value: project.id,
+    label: `${IMPACT_TYPE_NOUNS[type]} - ${projectLabel(project)}`,
+    sample: project.id,
   })),
 );
 
@@ -28,7 +28,7 @@ const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
     choices: PROJECT_CHOICES,
     helpText:
       slot === 1
-        ? 'The project the impact goes to. Each type\'s default project is marked "(default)". Use Project 2 to 5 for more projects, including several of the same type.'
+        ? 'The project the impact goes to. Each type\'s default project is marked "default". Use Project 2 to 5 for more projects, including several of the same type.'
         : 'Optional. Another project to send an impact to, together with its amount.',
     required: slot === 1,
     list: false,
@@ -38,7 +38,7 @@ const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
     type: 'integer',
-    helpText: `How many to buy for Project ${slot}, as a whole number. One is one tree, bottle, kilogram, kelp or day of water, unless the project's name says otherwise, such as "(1 = 20 bees)".`,
+    helpText: `How many to buy for Project ${slot}, as a whole number. One is one tree, bottle, kilogram, kelp or day of water, unless its label says otherwise, such as "1 = 20 bees".`,
     required: slot === 1,
     list: false,
     altersDynamicFields: false,

@@ -178,7 +178,22 @@ describe('creates.create_impact project slots', () => {
 
   it('marks exactly one default project per impact type', () => {
     Object.values(PROJECTS).forEach((projects) => {
-      expect(projects.filter((project) => project.label.endsWith('(default)'))).toHaveLength(1);
+      expect(projects.filter((project) => project.default)).toHaveLength(1);
     });
+  });
+
+  it('labels every project the same way: name, then place, scale, unit and default', async () => {
+    const fields = await resolveInputFields({});
+    const labels = fields.find((field) => field.key === 'project1').choices.map((choice) => choice.label);
+
+    expect(labels).toEqual(
+      expect.arrayContaining([
+        'Tree - EarthLungs Reforestation Projects (Kenya, default)',
+        'Tree - American Forests - Oregon (USA)',
+        'Carbon - Carbon Pool Project (default)',
+        'Plastic - Green Worms (India, kilograms, 1 = 0.5 kg)',
+        'Bees - EarthLungs Bee Project (Kenya, 1 = 20 bees, default)',
+      ]),
+    );
   });
 });
