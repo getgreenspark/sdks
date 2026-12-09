@@ -36,9 +36,8 @@ const buildProjectSlotFields = (slot, required) => [
   {
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
-    // A text field, checked in perform: the editor flags a cleared integer field as invalid.
-    type: 'string',
-    helpText: `A whole number: the amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
+    type: 'integer',
+    helpText: `The amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
     required,
     list: false,
     altersDynamicFields: slot !== 1,
