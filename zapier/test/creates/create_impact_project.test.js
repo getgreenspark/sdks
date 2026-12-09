@@ -97,6 +97,17 @@ describe('creates.create_impact project slots', () => {
     ]);
   });
 
+  it('ignores a later slot whose amount was cleared to an empty or blank text', async () => {
+    const request = await run({ project1: OREGON, project1Amount: '3', project2Amount: '', project3Amount: '  ' });
+
+    expect(request.body.impactPurchases).toEqual([{ type: 'trees', amount: 3, projectId: OREGON }]);
+  });
+
+  it('rejects an amount that is not a whole number', async () => {
+    await expect(run({ project1: OREGON, project1Amount: '1.5' })).rejects.toThrow('All purchase amount must be an integer.');
+    await expect(run({ project1: OREGON, project1Amount: 'abc' })).rejects.toThrow('All purchase amount must be an integer.');
+  });
+
   it('leaves out a slot whose amount is 0', async () => {
     const request = await run({ project1: OREGON, project1Amount: 4, project2: HAITI, project2Amount: 0 });
 

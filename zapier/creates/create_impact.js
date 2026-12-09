@@ -17,7 +17,7 @@ const PROJECT_CHOICES = Object.entries(PROJECTS).flatMap(([type, projects]) =>
 // Fixed Project/Amount field pairs: the Zap editor offers no way to add line-item rows by hand.
 const PROJECT_SLOTS = [1, 2, 3, 4, 5];
 
-const isFilled = (value) => value !== undefined && value !== null && value !== '';
+const isFilled = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
 const buildProjectSlotFields = (slot, required) => [
   {
@@ -36,8 +36,9 @@ const buildProjectSlotFields = (slot, required) => [
   {
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
-    type: 'integer',
-    helpText: `The amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
+    // A text field, checked in perform: the editor flags a cleared integer field as invalid.
+    type: 'string',
+    helpText: `A whole number: the amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
     required,
     list: false,
     altersDynamicFields: slot !== 1,
