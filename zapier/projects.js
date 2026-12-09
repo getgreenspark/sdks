@@ -15,11 +15,8 @@ const PROJECTS = {
     { id: '14f00fb9-3a8e-4b36-9385-ddb606d3bb41', label: 'SamaÚma - Mangrove Restoration' },
     { id: 'fb7e38cb-df83-446c-beac-1bf60a1598bf', label: 'Symagine Solutions - West Bengal' },
   ],
-  carbon: [
-    { id: '7accc260-ab82-4c51-a959-e6736284c45a', label: 'Carbon Pool Project (default)' },
-    { id: 'ca724c03-6e8b-4c17-800d-80177ede64c7', label: 'UN Project 9933 - Improved Cook Stoves in Malawi' },
-    { id: 'ad2dd565-c711-48d5-bb43-85d8a41fd369', label: 'UN Project 7980 - Wind Power' },
-  ],
+  // Carbon is offered through the Carbon Pool only, not the UNFCCC marketplace projects.
+  carbon: [{ id: '7accc260-ab82-4c51-a959-e6736284c45a', label: 'Carbon Pool Project (default)' }],
   plastic: [
     { id: '878b8123-423b-4f73-a6f0-71c8acfd8a60', label: 'Nusabersih - bottles (default)' },
     { id: '6bf7975f-37c5-4b7a-9909-5eb0005c1f11', label: 'Nusabersih - kilograms (1 = 0.5 kg)' },
