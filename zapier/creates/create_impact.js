@@ -38,7 +38,7 @@ const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
     type: 'integer',
-    helpText: `The amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
+    helpText: `How many to buy for Project ${slot}, as a whole number. One is one tree, bottle, kilogram, kelp or day of water, unless the project's name says otherwise, such as "(1 = 20 bees)".`,
     required: slot === 1,
     list: false,
     altersDynamicFields: false,
@@ -130,6 +130,10 @@ const perform = async (z, bundle) => {
       if (!projectId) return [`Project ${slot} Amount is set, but Project ${slot} is empty.`];
       if (!PROJECT_TYPE_BY_ID[projectId]) return [`Project ${slot} is not a project from the list: ${projectId}.`];
       if (!isFilled(amount)) return [`Project ${slot} is set, but Project ${slot} Amount is empty.`];
+      const number = Number(amount);
+      if (!Number.isInteger(number) || number < 0) {
+        return [`Project ${slot} Amount must be a whole number of 0 or more, not ${amount}.`];
+      }
       return [];
     });
     const projectPurchases = slots.map(({ projectId, amount }) => ({
@@ -138,18 +142,11 @@ const perform = async (z, bundle) => {
       projectId,
     }));
 
-    const amounts = projectPurchases.map((purchase) => purchase.amount);
-    const hasNonIntegerValue = amounts.some(
-      (amount) => !Number.isInteger(amount),
-    );
-    const allAmountIsZero = amounts.every((amount) => amount === 0);
+    const allAmountIsZero = projectPurchases.every((purchase) => purchase.amount === 0);
 
     const errors = [...slotErrors];
 
-    if (hasNonIntegerValue) {
-      errors.push('All purchase amount must be an integer.');
-    }
-    if (allAmountIsZero) {
+    if (!slotErrors.length && allAmountIsZero) {
       errors.push('All the impact purchase amounts are 0.');
     }
     if (errors.length) {
@@ -254,12 +251,11 @@ const perform = async (z, bundle) => {
 
   function handleError(response) {
     const status = parseInt(response.status);
+    if (status >= 200 && status < 300) return;
+
     let error = [];
 
     switch (status) {
-      case 200:
-      case 201:
-        return;
       case 400:
         error = [
           status,

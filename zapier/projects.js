@@ -3,6 +3,8 @@
 // Sandbox and Production share project IDs, so one list serves both servers.
 // Keep it in step with the approved projects of GET /v1/projects: the introduce-project skill in
 // the monorepo adds new projects here.
+// The API multiplies an amount by the project's `unit`. When that unit is not 1, the label says what
+// one counts as, such as "(1 = 0.5 kg)".
 const PROJECTS = {
   trees: [
     { id: 'c6e4b1bf-843e-4859-bc85-c3b764f507e6', label: 'EarthLungs Reforestation Projects (default)' },
@@ -20,12 +22,12 @@ const PROJECTS = {
   ],
   plastic: [
     { id: '878b8123-423b-4f73-a6f0-71c8acfd8a60', label: 'Nusabersih - bottles (default)' },
-    { id: '6bf7975f-37c5-4b7a-9909-5eb0005c1f11', label: 'Nusabersih - kilograms' },
+    { id: '6bf7975f-37c5-4b7a-9909-5eb0005c1f11', label: 'Nusabersih - kilograms (1 = 0.5 kg)' },
     { id: 'f0b3e3b9-03d7-46b9-9d0d-a3d71010e7c7', label: 'Green Worms - bottles' },
-    { id: 'a1f3c8e2-7d4b-4a9c-8e21-5b6f0d9c3a18', label: 'Green Worms - kilograms' },
+    { id: 'a1f3c8e2-7d4b-4a9c-8e21-5b6f0d9c3a18', label: 'Green Worms - kilograms (1 = 0.5 kg)' },
   ],
   kelp: [{ id: '9deda055-cd6d-4ebe-b343-4c9b73ccf2d6', label: 'Coastal Kelp (default)' }],
-  bees: [{ id: 'bd5df270-6223-46e1-baf1-04d7e20f429f', label: 'EarthLungs Bee Project (default)' }],
+  bees: [{ id: 'bd5df270-6223-46e1-baf1-04d7e20f429f', label: 'EarthLungs Bee Project (1 = 20 bees) (default)' }],
   water: [{ id: '6b0add6d-246f-4a22-a072-3469eb65b225', label: 'The Water Project (default)' }],
 };
 

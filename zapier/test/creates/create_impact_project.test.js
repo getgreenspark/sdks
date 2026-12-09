@@ -68,6 +68,11 @@ describe('creates.create_impact API errors', () => {
     await expect(run(slot, response)).rejects.toThrow('API message: INVALID_PROJECT_ID');
   });
 
+  it('treats every 2xx status as success', async () => {
+    await expect(run(slot, { status: 202 })).resolves.toBeDefined();
+    await expect(run(slot, { status: 204, content: '' })).resolves.toBeDefined();
+  });
+
   it('keeps the fixed text when the body has no message', async () => {
     await expect(run(slot, { status: 500, content: 'upstream timeout' })).rejects.toThrow(
       /^500, Internal Server Error, The server has encountered a situation it does not know how to handle\.$/,
@@ -103,9 +108,24 @@ describe('creates.create_impact project slots', () => {
     expect(request.body.impactPurchases).toEqual([{ type: 'trees', amount: 3, projectId: OREGON }]);
   });
 
-  it('rejects an amount that is not a whole number', async () => {
-    await expect(run({ project1: OREGON, project1Amount: '1.5' })).rejects.toThrow('All purchase amount must be an integer.');
-    await expect(run({ project1: OREGON, project1Amount: 'abc' })).rejects.toThrow('All purchase amount must be an integer.');
+  it('rejects an amount that is not a whole number, naming its slot', async () => {
+    await expect(run({ project1: OREGON, project1Amount: '1.5' })).rejects.toThrow(
+      'Project 1 Amount must be a whole number of 0 or more, not 1.5.',
+    );
+    await expect(run({ project1: OREGON, project1Amount: 1, project3: HAITI, project3Amount: 'abc' })).rejects.toThrow(
+      'Project 3 Amount must be a whole number of 0 or more, not abc.',
+    );
+  });
+
+  it('rejects a negative amount before calling the API', async () => {
+    const z = fakeZ();
+    await expect(
+      createImpact.perform(z, {
+        authData: { apiKey: 'test-key' },
+        inputData: { servers: 'https://sandbox.example.test', sourceId: 's', triggerId: 't', zapTriggerName: 'x', postPurchaseEmail: false, project1: OREGON, project1Amount: 2, project2: HAITI, project2Amount: -3 },
+      }),
+    ).rejects.toThrow('Project 2 Amount must be a whole number of 0 or more, not -3.');
+    expect(z.requests).toEqual([]);
   });
 
   it('leaves out a slot whose amount is 0', async () => {
