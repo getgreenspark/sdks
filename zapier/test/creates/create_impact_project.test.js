@@ -21,6 +21,17 @@ const fakeZ = () => {
   };
 };
 
+// Resolves the action's fields the way the editor does: static fields as they are, dynamic ones
+// from the current input.
+const resolveInputFields = async (inputData) => {
+  const resolved = await Promise.all(
+    createImpact.inputFields.map((field) => (typeof field === 'function' ? field(fakeZ(), { inputData }) : field)),
+  );
+  return resolved.flat();
+};
+
+const requiredSlotKeys = (fields) => fields.filter((field) => /^project\d/.test(field.key) && field.required).map((field) => field.key);
+
 const run = async (inputData) => {
   const z = fakeZ();
   await createImpact.perform(z, {
@@ -87,17 +98,38 @@ describe('creates.create_impact project slots', () => {
     await expect(run({ project1: OREGON, project1Amount: 0 })).rejects.toThrow('All the impact purchase amounts are 0.');
   });
 
-  it('requires only the first slot', () => {
-    const required = createImpact.inputFields.filter((field) => /^project\d/.test(field.key) && field.required).map((field) => field.key);
+  it('requires only the first slot while the others are empty', async () => {
+    const fields = await resolveInputFields({});
 
-    expect(required).toEqual(['project1', 'project1Amount']);
+    expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount']);
   });
 
-  it('offers every project in each of the five Project dropdowns', () => {
+  it('requires both fields of a slot once its amount is filled', async () => {
+    const fields = await resolveInputFields({ project2Amount: 2 });
+
+    expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount', 'project2', 'project2Amount']);
+  });
+
+  it('requires both fields of a slot once its project is chosen', async () => {
+    const fields = await resolveInputFields({ project4: HAITI });
+
+    expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount', 'project4', 'project4Amount']);
+  });
+
+  it('redraws the form when a later slot changes', async () => {
+    const fields = await resolveInputFields({});
+
+    expect(fields.filter((field) => field.altersDynamicFields).map((field) => field.key)).toEqual(
+      expect.arrayContaining(['postPurchaseEmail', 'project2', 'project2Amount', 'project5', 'project5Amount']),
+    );
+  });
+
+  it('offers every project in each of the five Project dropdowns', async () => {
+    const fields = await resolveInputFields({});
     const allProjectIds = Object.values(PROJECTS).flatMap((projects) => projects.map((project) => project.id));
 
     [1, 2, 3, 4, 5].forEach((slot) => {
-      const dropdown = createImpact.inputFields.find((field) => field.key === `project${slot}`);
+      const dropdown = fields.find((field) => field.key === `project${slot}`);
       expect(dropdown.choices.map((choice) => choice.value)).toEqual(allProjectIds);
     });
   });

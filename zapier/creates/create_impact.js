@@ -19,7 +19,7 @@ const PROJECT_SLOTS = [1, 2, 3, 4, 5];
 
 const isFilled = (value) => value !== undefined && value !== null && value !== '';
 
-const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
+const buildProjectSlotFields = (slot, required) => [
   {
     key: `project${slot}`,
     label: `Project ${slot}`,
@@ -28,21 +28,35 @@ const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
     helpText:
       slot === 1
         ? 'The project the impact goes to. Each type\'s default project is marked "(default)". Use Project 2 to 5 for more projects, including several of the same type.'
-        : 'Optional. Another project to send an impact to.',
-    required: slot === 1,
+        : 'Optional. Another project to send an impact to. Filling it makes its amount required.',
+    required,
     list: false,
-    altersDynamicFields: false,
+    altersDynamicFields: slot !== 1,
   },
   {
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
     type: 'integer',
     helpText: `The amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
-    required: slot === 1,
+    required,
     list: false,
-    altersDynamicFields: false,
+    altersDynamicFields: slot !== 1,
   },
-]);
+];
+
+// Project 1 is always required. Each later slot is a dynamic pair: filling either field redraws the
+// form with both fields required, so the editor blocks a half-filled slot. A value mapped from an
+// earlier step is only known at run time, so perform checks the slots again.
+const projectSlotFields = [
+  ...buildProjectSlotFields(1, true),
+  ...PROJECT_SLOTS.slice(1).map(
+    (slot) => async (z, bundle) =>
+      buildProjectSlotFields(
+        slot,
+        isFilled(bundle.inputData[`project${slot}`]) || isFilled(bundle.inputData[`project${slot}Amount`]),
+      ),
+  ),
+];
 
 const inputFields = async (z, bundle) => {
   if (bundle.inputData.postPurchaseEmail) {
