@@ -249,7 +249,24 @@ const perform = async (z, bundle) => {
     }));
   }
 
-  function handleError(status) {
+  // The API answers an error with {statusCode, message, error}, where message is a string or, for
+  // invalid input, a list of strings naming the fields.
+  function getApiMessage(response) {
+    let data = response.data;
+    if (data === undefined) {
+      try {
+        data = JSON.parse(response.content);
+      } catch (e) {
+        return '';
+      }
+    }
+    const message = data && data.message;
+    if (Array.isArray(message)) return message.join('; ');
+    return typeof message === 'string' ? message : '';
+  }
+
+  function handleError(response) {
+    const status = parseInt(response.status);
     let error = [];
 
     switch (status) {
@@ -300,6 +317,9 @@ const perform = async (z, bundle) => {
         break;
     }
 
+    const apiMessage = getApiMessage(response);
+    if (apiMessage) error.push(`API message: ${apiMessage}`);
+
     throw new z.errors.Error(error.join(', '));
   }
 
@@ -324,7 +344,7 @@ const perform = async (z, bundle) => {
   };
 
   return z.request(options).then((response) => {
-    handleError(parseInt(response.status));
+    handleError(response);
     return { status: 'Success' };
   });
 };

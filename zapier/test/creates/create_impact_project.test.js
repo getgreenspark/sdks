@@ -9,14 +9,14 @@ const CARBON_POOL = '7accc260-ab82-4c51-a959-e6736284c45a';
 const GREEN_WORMS_KG = 'a1f3c8e2-7d4b-4a9c-8e21-5b6f0d9c3a18';
 
 // A stand-in for the `z` object that records the request instead of sending it.
-const fakeZ = () => {
+const fakeZ = (response = { status: 201 }) => {
   const requests = [];
   return {
     requests,
     errors: { Error },
     request: async (options) => {
       requests.push(options);
-      return { status: 201 };
+      return response;
     },
   };
 };
@@ -32,8 +32,8 @@ const resolveInputFields = async (inputData) => {
 
 const requiredSlotKeys = (fields) => fields.filter((field) => /^project\d/.test(field.key) && field.required).map((field) => field.key);
 
-const run = async (inputData) => {
-  const z = fakeZ();
+const run = async (inputData, response) => {
+  const z = fakeZ(response);
   await createImpact.perform(z, {
     authData: { apiKey: 'test-key' },
     inputData: {
@@ -47,6 +47,33 @@ const run = async (inputData) => {
   });
   return z.requests[0];
 };
+
+describe('creates.create_impact API errors', () => {
+  const slot = { project1: OREGON, project1Amount: 1 };
+
+  it('adds the field messages of an invalid request', async () => {
+    const response = {
+      status: 400,
+      data: { statusCode: 400, message: ['sourceId must be a mongodb id', 'triggerId must be a mongodb id'], error: 'Bad Request' },
+    };
+
+    await expect(run(slot, response)).rejects.toThrow(
+      '400, Bad Request, The server could not process the request., API message: sourceId must be a mongodb id; triggerId must be a mongodb id',
+    );
+  });
+
+  it('adds a single message, read from the raw body when it is not parsed', async () => {
+    const response = { status: 400, content: JSON.stringify({ statusCode: 400, message: 'INVALID_PROJECT_ID', error: 'Bad Request' }) };
+
+    await expect(run(slot, response)).rejects.toThrow('API message: INVALID_PROJECT_ID');
+  });
+
+  it('keeps the fixed text when the body has no message', async () => {
+    await expect(run(slot, { status: 500, content: 'upstream timeout' })).rejects.toThrow(
+      /^500, Internal Server Error, The server has encountered a situation it does not know how to handle\.$/,
+    );
+  });
+});
 
 describe('creates.create_impact project slots', () => {
   it('sends each filled slot as its own impact, several of one type included', async () => {
