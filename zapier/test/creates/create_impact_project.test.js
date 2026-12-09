@@ -136,30 +136,10 @@ describe('creates.create_impact project slots', () => {
     await expect(run({ project1: OREGON, project1Amount: 0 })).rejects.toThrow('All the impact purchase amounts are 0.');
   });
 
-  it('requires only the first slot while the others are empty', async () => {
-    const fields = await resolveInputFields({});
+  it('requires only the first slot', async () => {
+    const fields = await resolveInputFields({ project2Amount: 2, project4: HAITI });
 
     expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount']);
-  });
-
-  it('requires both fields of a slot once its amount is filled', async () => {
-    const fields = await resolveInputFields({ project2Amount: 2 });
-
-    expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount', 'project2', 'project2Amount']);
-  });
-
-  it('requires both fields of a slot once its project is chosen', async () => {
-    const fields = await resolveInputFields({ project4: HAITI });
-
-    expect(requiredSlotKeys(fields)).toEqual(['project1', 'project1Amount', 'project4', 'project4Amount']);
-  });
-
-  it('redraws the form when a later slot changes', async () => {
-    const fields = await resolveInputFields({});
-
-    expect(fields.filter((field) => field.altersDynamicFields).map((field) => field.key)).toEqual(
-      expect.arrayContaining(['postPurchaseEmail', 'project2', 'project2Amount', 'project5', 'project5Amount']),
-    );
   });
 
   it('offers every project in each of the five Project dropdowns', async () => {

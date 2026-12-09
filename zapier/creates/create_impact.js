@@ -19,7 +19,8 @@ const PROJECT_SLOTS = [1, 2, 3, 4, 5];
 
 const isFilled = (value) => value !== undefined && value !== null && String(value).trim() !== '';
 
-const buildProjectSlotFields = (slot, required) => [
+// Project 1 is required; Project 2 to 5 are optional, and perform rejects a half-filled slot.
+const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
   {
     key: `project${slot}`,
     label: `Project ${slot}`,
@@ -28,35 +29,21 @@ const buildProjectSlotFields = (slot, required) => [
     helpText:
       slot === 1
         ? 'The project the impact goes to. Each type\'s default project is marked "(default)". Use Project 2 to 5 for more projects, including several of the same type.'
-        : 'Optional. Another project to send an impact to. Filling it makes its amount required.',
-    required,
+        : 'Optional. Another project to send an impact to, together with its amount.',
+    required: slot === 1,
     list: false,
-    altersDynamicFields: slot !== 1,
+    altersDynamicFields: false,
   },
   {
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
     type: 'integer',
     helpText: `The amount of impact for Project ${slot}, in the project's unit (for example trees, or kilograms of plastic).`,
-    required,
+    required: slot === 1,
     list: false,
-    altersDynamicFields: slot !== 1,
+    altersDynamicFields: false,
   },
-];
-
-// Project 1 is always required. Each later slot is a dynamic pair: filling either field redraws the
-// form with both fields required, so the editor blocks a half-filled slot. A value mapped from an
-// earlier step is only known at run time, so perform checks the slots again.
-const projectSlotFields = [
-  ...buildProjectSlotFields(1, true),
-  ...PROJECT_SLOTS.slice(1).map(
-    (slot) => async (z, bundle) =>
-      buildProjectSlotFields(
-        slot,
-        isFilled(bundle.inputData[`project${slot}`]) || isFilled(bundle.inputData[`project${slot}Amount`]),
-      ),
-  ),
-];
+]);
 
 const inputFields = async (z, bundle) => {
   if (bundle.inputData.postPurchaseEmail) {
