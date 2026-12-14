@@ -4,6 +4,10 @@ Add the turtles impact type.
 
 1. Update create/create_impact: the Project dropdowns list the two Sea Turtle Conservancy turtles projects, Tortuguero in Costa Rica (the turtles default) and Soropta Beach in Panama. One is one turtle hatchling.
 
+## 2.0.1
+
+Improve connecting a Greenspark account.
+
 ## 2.0.0
 
 Choose the project each impact goes to.
