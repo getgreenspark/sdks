@@ -32,6 +32,10 @@ const PROJECTS = {
   kelp: [{ id: '9deda055-cd6d-4ebe-b343-4c9b73ccf2d6', name: 'Coastal Kelp', place: 'Canada', default: true }],
   bees: [{ id: 'bd5df270-6223-46e1-baf1-04d7e20f429f', name: 'EarthLungs Bee Project', place: 'Kenya', perAmount: '20 bees', default: true }],
   water: [{ id: '6b0add6d-246f-4a22-a072-3469eb65b225', name: 'The Water Project', place: 'Kenya and Sierra Leone', default: true }],
+  turtles: [
+    { id: 'c3722de8-440d-41fa-826b-2bbf84874b40', name: 'Sea Turtle Conservancy - Tortuguero', place: 'Costa Rica', default: true },
+    { id: '0eae7485-555f-4762-b9c9-976d1c0b93f2', name: 'Sea Turtle Conservancy - Soropta Beach', place: 'Panama' },
+  ],
 };
 
 const IMPACT_TYPE_NOUNS = {
@@ -41,6 +45,7 @@ const IMPACT_TYPE_NOUNS = {
   kelp: 'Kelp',
   bees: 'Bees',
   water: 'Water',
+  turtles: 'Turtles',
 };
 
 const projectLabel = (project) => {

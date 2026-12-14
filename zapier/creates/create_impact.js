@@ -38,7 +38,7 @@ const projectSlotFields = PROJECT_SLOTS.flatMap((slot) => [
     key: `project${slot}Amount`,
     label: `Project ${slot} Amount`,
     type: 'integer',
-    helpText: `How many to buy for Project ${slot}, as a whole number. One is one tree, bottle, kilogram, kelp or day of water, unless its label says otherwise, such as "1 = 20 bees".`,
+    helpText: `How many to buy for Project ${slot}, as a whole number. One is one tree, bottle, kilogram, kelp, day of water or turtle hatchling, unless its label says otherwise, such as "1 = 20 bees".`,
     required: slot === 1,
     list: false,
     altersDynamicFields: false,

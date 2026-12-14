@@ -11,6 +11,7 @@ const BANNER_STATISTIC_KEYS = [
   'kelp',
   'water',
   'bees',
+  'turtles',
   'monthsEarthPositive',
   'straws',
   'miles',
