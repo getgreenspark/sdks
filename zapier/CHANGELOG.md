@@ -1,9 +1,6 @@
 ## 2.0.1
 
-Clearer messages when connecting a Greenspark account.
-
-1. Update connecting: Zapier checks that the API key is a Private API key and that your Greenspark plan can create impact, and the message says which check failed.
-2. Update connecting: the help text asks for a Private API key.
+Improve connecting a Greenspark account.
 
 ## 2.0.0
 
