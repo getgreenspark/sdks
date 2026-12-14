@@ -38,7 +38,7 @@ describe('authentication.test', () => {
     expect(result).toEqual({});
     expect(z.requests).toHaveLength(1);
     expect(z.requests[0]).toMatchObject({
-      url: 'https://api.example.test/v1/api-key/account',
+      url: 'https://api.example.test/v1/api-key/check',
       method: 'GET',
       headers: { 'x-api-key': 'test-key' },
     });
