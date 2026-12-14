@@ -7,7 +7,7 @@ const test = async (z, bundle) => {
     : process.env.PROD_BASE_URL;
 
   const response = await z.request({
-    url: `${baseUrl}/v1/api-key/account`,
+    url: `${baseUrl}/v1/api-key/check`,
     method: 'GET',
     headers: {
       Accept: 'application/json',
@@ -17,7 +17,7 @@ const test = async (z, bundle) => {
 
   switch (response.status) {
     case 200:
-      return response.data;
+      return {};
     case 401:
       throw new z.errors.Error(
         'This API key is not valid. Use a Private API key from your Greenspark account.',
@@ -42,7 +42,6 @@ const test = async (z, bundle) => {
 module.exports = {
   type: 'custom',
   test: test,
-  connectionLabel: '{{bundle.inputData.companyName}}',
   fields: [
     {
       computed: false,

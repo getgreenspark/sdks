@@ -4,7 +4,6 @@ Fix the connection test.
 
 1. Fix authentication: the connection test sends the API key in the `x-api-key` header to a private endpoint that has Create Impact's plan check, instead of sending the key in a request body. A key that is not a Private API key, or an account whose plan cannot create impact, now fails when connecting with a message that says which.
 2. Update authentication: the help text asks for a Private API key, the type the Greenspark dashboard offers.
-3. Update authentication: the connection is labelled with the Greenspark company name.
 
 ## 2.0.0
 

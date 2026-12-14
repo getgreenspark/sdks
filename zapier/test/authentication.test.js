@@ -30,15 +30,15 @@ describe('authentication.test', () => {
     delete process.env.DEVELOPMENT;
   });
 
-  it('sends the key in the x-api-key header to the account check, with no body', async () => {
-    const z = fakeZ({ status: 200, data: { accountId: 'account-1', companyName: 'Acme Ltd' } });
+  it('sends the key in the x-api-key header to the key check, with no body', async () => {
+    const z = fakeZ({ status: 200 });
 
     const result = await test(z, bundle);
 
-    expect(result).toEqual({ accountId: 'account-1', companyName: 'Acme Ltd' });
+    expect(result).toEqual({});
     expect(z.requests).toHaveLength(1);
     expect(z.requests[0]).toMatchObject({
-      url: 'https://api.example.test/v1/api-key/account',
+      url: 'https://api.example.test/v1/api-key/check',
       method: 'GET',
       headers: { 'x-api-key': 'test-key' },
     });
@@ -57,9 +57,5 @@ describe('authentication.test', () => {
       message: expect.stringContaining('paid business plan'),
       status: 403,
     });
-  });
-
-  it('labels the connection with the company name', () => {
-    expect(App.authentication.connectionLabel).toBe('{{bundle.inputData.companyName}}');
   });
 });
