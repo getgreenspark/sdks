@@ -1,9 +1,9 @@
 ## 2.0.1
 
-Fix the connection test.
+Clearer messages when connecting a Greenspark account.
 
-1. Fix authentication: the connection test sends the API key in the `x-api-key` header to a private endpoint that has Create Impact's plan check, instead of sending the key in a request body. A key that is not a Private API key, or an account whose plan cannot create impact, now fails when connecting with a message that says which.
-2. Update authentication: the help text asks for a Private API key, the type the Greenspark dashboard offers.
+1. Update connecting: Zapier checks that the API key is a Private API key and that your Greenspark plan can create impact, and the message says which check failed.
+2. Update connecting: the help text asks for a Private API key.
 
 ## 2.0.0
 
