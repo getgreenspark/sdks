@@ -1,3 +1,7 @@
+## 2.0.1
+
+Improve connecting a Greenspark account.
+
 ## 2.0.0
 
 Choose the project each impact goes to.
