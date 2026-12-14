@@ -1,6 +1,6 @@
 {
   "name": "greenspark",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Greenspark allows you to easily embed positive impact into your company and turns every climate action into a competitive advantage.",
   "main": "index.js",
   "scripts": {
