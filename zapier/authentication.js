@@ -7,7 +7,7 @@ const test = async (z, bundle) => {
     : process.env.PROD_BASE_URL;
 
   const response = await z.request({
-    url: `${baseUrl}/v1/api-key/check`,
+    url: `${baseUrl}/v1/api-key/account`,
     method: 'GET',
     headers: {
       Accept: 'application/json',
